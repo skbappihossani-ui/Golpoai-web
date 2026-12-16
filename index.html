@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golpo AI — আপনার গল্পের সহযাত্রী</title>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+:root {
+  --bg: #0f0f17;
+  --panel: #1a1a26;
+  --panel-2: #232336;
+  --text: #f5f5f7;
+  --muted: #9a9ab0;
+  --accent: #7c5cff;
+  --accent-2: #5b8dff;
+  --border: #2e2e42;
+  --danger: #ff5c7c;
+  --success: #4ade80;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+#auth-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 20px;
+}
+.auth-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 40px 32px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+}
+.auth-card h1 {
+  font-size: 30px;
+  margin: 0 0 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.auth-card p {
+  color: var(--muted);
+  margin: 0 0 28px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: white;
+  padding: 14px 24px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  width: 100%;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(124, 92, 255, 0.4);
+}
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+#app-screen {
+  display: none;
+  flex-direction: column;
+  height: 100vh;
+}
+header {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.brand {
+  font-size: 18px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pill {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pill b { color: var(--success); }
+.icon-btn {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--text);
+  transition: background 0.15s;
+}
+.icon-btn:hover { background: var(--border); }
+#chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+}
+.msg {
+  max-width: 85%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  line-height: 1.55;
+  font-size: 15px;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+.msg.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+.msg.bot {
+  align-self: flex-start;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.msg.bot img, .msg.user img {
+  display: block;
+  max-width: 200px;
+  max-height: 240px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.msg.error {
+  align-self: center;
+  background: rgba(255, 92, 124, 0.1);
+  border: 1px solid rgba(255, 92, 124, 0.3);
+  color: var(--danger);
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  max-width: 90%;
+}
+.typing {
+  align-self: flex-start;
+  display: flex;
+  gap: 4px;
+  padding: 14px 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  border-bottom-left-radius: 4px;
+}
+.typing span {
+  width: 6px;
+  height: 6px;
+  background: var(--muted);
+  border-radius: 50%;
+  animation: blink 1.4s infinite;
+}
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink {
+  0%, 60%, 100% { opacity: 0.3; }
+  30% { opacity: 1; }
+}
+.composer {
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  flex-shrink: 0;
+}
+.composer-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 8px;
+}
+.composer-inner:focus-within { border-color: var(--accent); }
+#message-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  padding: 10px 12px;
+  resize: none;
+  outline: none;
+  max-height: 120px;
+  min-height: 20px;
+  line-height: 1.4;
+}
+#message-input::placeholder { color: var(--muted); }
+#image-input { display: none; }
+.attach-btn, .send-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  transition: opacity 0.15s, background 0.15s;
+}
+.attach-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  font-size: 18px;
+}
+.attach-btn:hover { background: var(--border); }
+.send-btn {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: white;
+}
+.send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.image-preview {
+  max-width: 900px;
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.image-preview img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.image-preview button {
+  margin-left: auto;
+  color: var(--danger);
+  padding: 4px 8px;
+  font-size: 16px;
+}
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+}
+.modal h2 { margin: 0 0 4px; font-size: 20px; }
+.modal .sub { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+.plan {
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: border-color 0.15s, transform 0.15s;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+.plan:hover { border-color: var(--accent); transform: translateY(-1px); }
+.plan .name { font-weight: 600; font-size: 15px; }
+.plan .credits { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.plan .price { font-weight: 700; font-size: 16px; }
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.server-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  background: var(--panel-2);
+  cursor: pointer;
+}
+.server-option.active { border-color: var(--accent); background: rgba(124, 92, 255, 0.1); }
+.server-option .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.server-option.active .dot { background: var(--success); }
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  z-index: 200;
+  transition: transform 0.3s;
+  max-width: 90%;
+  text-align: center;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.success { border-color: var(--success); color: var(--success); }
+.toast.error { border-color: var(--danger); color: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- Auth Screen -->
+<div id="auth-screen">
+  <div class="auth-card" id="auth-card">
+    <h1>Golpo AI</h1>
+    <p>আপনার গল্পের সহযাত্রী — AI দিয়ে গল্প, ছবি বিশ্লেষণ আর অনেক কিছু</p>
+    <button class="btn-primary" id="google-signin-btn">Google দিয়ে লগইন করুন</button>
+  </div>
+</div>
+
+<!-- App Screen -->
+<div id="app-screen">
+  <header>
+    <div class="brand">Golpo AI</div>
+    <div class="header-actions">
+      <div class="pill">ক্রেডিট: <b id="credits-display">0</b></div>
+      <button class="icon-btn" id="plans-btn">প্ল্যান</button>
+      <button class="icon-btn" id="admin-btn" style="display:none">Admin</button>
+      <button class="icon-btn" id="logout-btn">লগআউট</button>
+    </div>
+  </header>
+
+  <div id="chat"></div>
+
+  <div class="composer">
+    <div id="image-preview-container"></div>
+    <div class="composer-inner">
+      <input type="file" id="image-input" accept="image/*">
+      <button class="attach-btn" id="attach-btn" title="ছবি যুক্ত করুন">📎</button>
+      <textarea id="message-input" placeholder="আপনার গল্প বা প্রশ্ন লিখুন..." rows="1"></textarea>
+      <button class="send-btn" id="send-btn" title="পাঠান">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- Plans Modal -->
+<div class="modal-overlay" id="plans-modal">
+  <div class="modal">
+    <button class="modal-close" data-close="plans-modal">✕</button>
+    <h2>সাবস্ক্রিপশন প্ল্যান</h2>
+    <p class="sub">ক্রেডিট কিনে আরও গল্প লিখুন</p>
+    <div id="plans-list"></div>
+  </div>
+</div>
+
+<!-- Admin Modal -->
+<div class="modal-overlay" id="admin-modal">
+  <div class="modal">
+    <button class="modal-close" data-close="admin-modal">✕</button>
+    <h2>Admin Panel</h2>
+    <p class="sub">AI সার্ভার নির্বাচন করুন</p>
+    <div id="server-list"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ========== Firebase Config ==========
+const firebaseConfig = {
+  apiKey: "AIzaSyB2rRA9_9auuSUok9ilyLzQGw4v0L7FWj8",
+  authDomain: "my-story-app-15c98.firebaseapp.com",
+  projectId: "my-story-app-15c98",
+  storageBucket: "my-story-app-15c98.firebasestorage.app",
+  messagingSenderId: "1091219730381",
+  appId: "1:1091219730381:web:d0e08f2d9193773e219e84",
+  measurementId: "G-B2DZT6J38J"
+};
+
+// ========== API BASE ==========
+const API_BASE = "https://golpo-ai.onrender.com";
+
+const PLANS = {
+  basic:    { name: "Basic",    amount: 9900,  credits: 100, days: 30 },
+  standard: { name: "Standard", amount: 19900, credits: 250, days: 30 },
+  premium:  { name: "Premium",  amount: 49900, credits: 700, days: 30 },
+};
+
+// ========== Init ==========
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let currentToken = null;
+let creditsUnsub = null;
+let pendingImage = null;
+
+// ========== Helpers ==========
+const $ = (id) => document.getElementById(id);
+
+function toast(msg, type = "") {
+  const el = $("toast");
+  el.textContent = msg;
+  el.className = "toast show " + type;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => {
+    el.className = "toast " + type;
+  }, 2800);
+}
+
+async function getToken(forceRefresh = false) {
+  if (!currentUser) return null;
+  if (currentToken && !forceRefresh) return currentToken;
+  currentToken = await currentUser.getIdToken(forceRefresh);
+  return currentToken;
+}
+
+async function api(path, opts = {}) {
+  let token = await getToken();
+  const headers = { ...(opts.headers || {}) };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  if (opts.body && !(opts.body instanceof FormData) && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  let res = await fetch(`${API_BASE}${path}`, { ...opts, headers });
+
+  if (res.status === 401) {
+    currentToken = null;
+    token = await getToken(true);
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+      res = await fetch(`${API_BASE}${path}`, { ...opts, headers });
+    }
+  }
+  return res;
+}
+
+// ========== Auth ==========
+$("google-signin-btn").addEventListener("click", async () => {
+  const btn = $("google-signin-btn");
+  btn.disabled = true;
+  btn.textContent = "লগইন হচ্ছে...";
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  } catch (err) {
+    console.error(err);
+    toast("লগইন ব্যর্থ: " + err.message, "error");
+    btn.disabled = false;
+    btn.textContent = "Google দিয়ে লগইন করুন";
+  }
+});
+
+$("logout-btn").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    currentUser = user;
+    currentToken = null;
+    $("auth-screen").style.display = "none";
+    $("app-screen").style.display = "flex";
+
+    try {
+      await api("/api/user/init", { method: "POST" });
+    } catch (e) {
+      console.error("init failed", e);
+    }
+
+    if (creditsUnsub) creditsUnsub();
+    creditsUnsub = onSnapshot(doc(db, "users", user.uid), (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        $("credits-display").textContent = data.credits || 0;
+      }
+    });
+
+    try {
+      const tokenResult = await user.getIdTokenResult();
+      if (tokenResult.claims.admin === true) {
+        $("admin-btn").style.display = "inline-block";
+      }
+    } catch (e) {}
+
+    addBotMessage(
+      "আসসালামু আলাইকুম! 👋\nআমি Golpo AI। আপনি চাইলে গল্প লিখুন, প্রশ্ন করুন, বা ছবি পাঠিয়ে বিশ্লেষণ করান।"
+    );
+  } else {
+    currentUser = null;
+    currentToken = null;
+    if (creditsUnsub) { creditsUnsub(); creditsUnsub = null; }
+    $("app-screen").style.display = "none";
+    $("auth-screen").style.display = "flex";
+    const btn = $("google-signin-btn");
+    btn.disabled = false;
+    btn.textContent = "Google দিয়ে লগইন করুন";
+    $("chat").innerHTML = "";
+    $("admin-btn").style.display = "none";
+    clearImage();
+  }
+});
+
+// ========== Chat UI ==========
+function addUserMessage(text, imageBase64 = null, imageMime = null) {
+  const div = document.createElement("div");
+  div.className = "msg user";
+  if (imageBase64) {
+    const img = document.createElement("img");
+    img.src = `data:${imageMime};base64,${imageBase64}`;
+    div.appendChild(img);
+    if (text) {
+      const p = document.createElement("div");
+      p.textContent = text;
+      div.appendChild(p);
+    }
+  } else {
+    div.textContent = text;
+  }
+  $("chat").appendChild(div);
+  scrollChat();
+}
+
+function addBotMessage(text) {
+  const div = document.createElement("div");
+  div.className = "msg bot";
+  div.textContent = text;
+  $("chat").appendChild(div);
+  scrollChat();
+}
+
+function addError(message) {
+  const div = document.createElement("div");
+  div.className = "msg error";
+  div.textContent = message;
+  $("chat").appendChild(div);
+  scrollChat();
+}
+
+function showTyping() {
+  const div = document.createElement("div");
+  div.className = "typing";
+  div.id = "typing-indicator";
+  div.innerHTML = "<span></span><span></span><span></span>";
+  $("chat").appendChild(div);
+  scrollChat();
+}
+
+function hideTyping() {
+  const el = $("typing-indicator");
+  if (el) el.remove();
+}
+
+function scrollChat() {
+  const chat = $("chat");
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// ========== Image ==========
+$("attach-btn").addEventListener("click", () => $("image-input").click());
+
+$("image-input").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    toast("ছবি ৫ MB এর বেশি হতে পারবে না", "error");
+    e.target.value = "";
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const result = reader.result;
+    const [meta, b64] = result.split(",");
+    const mime = meta.match(/:(.*?);/)[1];
+    pendingImage = { base64: b64, mime, preview: result };
+    renderImagePreview();
+  };
+  reader.readAsDataURL(file);
+});
+
+function renderImagePreview() {
+  const container = $("image-preview-container");
+  if (!pendingImage) {
+    container.innerHTML = "";
+    return;
+  }
+  container.innerHTML = `
+    <div class="image-preview">
+      <img src="${pendingImage.preview}" alt="preview">
+      <span>ছবি যুক্ত হয়েছে</span>
+      <button id="remove-image-btn">✕</button>
+    </div>
+  `;
+  $("remove-image-btn").addEventListener("click", clearImage);
+}
+
+function clearImage() {
+  pendingImage = null;
+  const inp = $("image-input");
+  if (inp) inp.value = "";
+  renderImagePreview();
+}
+
+// ========== Send ==========
+async function sendMessage() {
+  const input = $("message-input");
+  const sendBtn = $("send-btn");
+
+  const message = input.value.trim();
+  if (!message && !pendingImage) return;
+
+  const imgToSend = pendingImage;
+
+  addUserMessage(message, imgToSend?.base64 || null, imgToSend?.mime || null);
+  input.value = "";
+  input.style.height = "auto";
+  clearImage();
+
+  sendBtn.disabled = true;
+  showTyping();
+
+  try {
+    const body = { message: message || "" };
+    if (imgToSend) {
+      body.image_base64 = imgToSend.base64;
+      body.image_mime_type = imgToSend.mime;
+    }
+
+    const res = await api("/api/chat", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+
+    hideTyping();
+
+    if (res.status === 402) {
+      addError("পর্যাপ্ত ক্রেডিট নেই। প্ল্যান কিনুন।");
+      renderPlans();
+      $("plans-modal").classList.add("active");
+    } else if (res.status === 401) {
+      addError("সেশন শেষ। আবার লগইন করুন।");
+    } else if (res.status === 413) {
+      addError("ছবি ৫ MB এর বেশি।");
+    } else if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      addError(errData.error || `ত্রুটি (${res.status})`);
+    } else {
+      const data = await res.json();
+      addBotMessage(data.reply || "(কোনো উত্তর নেই)");
+    }
+  } catch (err) {
+    hideTyping();
+    addError("নেটওয়ার্ক ত্রুটি: " + err.message);
+  } finally {
+    sendBtn.disabled = false;
+    input.focus();
+  }
+}
+
+$("send-btn").addEventListener("click", sendMessage);
+
+$("message-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+$("message-input").addEventListener("input", (e) => {
+  e.target.style.height = "auto";
+  e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px";
+});
+
+// ========== Plans ==========
+$("plans-btn").addEventListener("click", () => {
+  renderPlans();
+  $("plans-modal").classList.add("active");
+});
+
+function renderPlans() {
+  const list = $("plans-list");
+  list.innerHTML = "";
+  for (const [id, plan] of Object.entries(PLANS)) {
+    const btn = document.createElement("button");
+    btn.className = "plan";
+    btn.innerHTML = `
+      <div>
+        <div class="name">${plan.name}</div>
+        <div class="credits">${plan.credits} ক্রেডিট • ${plan.days} দিন</div>
+      </div>
+      <div class="price">₹${(plan.amount / 100).toFixed(0)}</div>
+    `;
+    btn.addEventListener("click", () => purchasePlan(id));
+    list.appendChild(btn);
+  }
+}
+
+async function purchasePlan(planId) {
+  try {
+    const res = await api("/api/payment/create-order", {
+      method: "POST",
+      body: JSON.stringify({ plan_id: planId }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      toast("অর্ডার তৈরি ব্যর্থ: " + (err.error || res.status), "error");
+      return;
+    }
+    const order = await res.json();
+
+    const options = {
+      key: order.key_id,
+      amount: order.amount,
+      currency: order.currency,
+      name: "Golpo AI",
+      description: PLANS[planId].name + " Plan",
+      order_id: order.order_id,
+      handler: async (response) => {
+        try {
+          const vres = await api("/api/payment/verify", {
+            method: "POST",
+            body: JSON.stringify({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            }),
+          });
+          if (vres.ok) {
+            toast("পেমেন্ট সফল! ক্রেডিট যোগ হয়েছে।", "success");
+            $("plans-modal").classList.remove("active");
+          } else {
+            const err = await vres.json().catch(() => ({}));
+            toast("ভেরিফিকেশন ব্যর্থ: " + (err.error || vres.status), "error");
+          }
+        } catch (e) {
+          toast("ভেরিফিকেশন ত্রুটি: " + e.message, "error");
+        }
+      },
+      theme: { color: "#7c5cff" },
+    };
+
+    const rzp = new window.Razorpay(options);
+    rzp.on("payment.failed", (resp) => {
+      toast("পেমেন্ট ব্যর্থ: " + (resp.error.description || "unknown"), "error");
+    });
+    rzp.open();
+  } catch (e) {
+    toast("ত্রুটি: " + e.message, "error");
+  }
+}
+
+// ========== Admin ==========
+$("admin-btn").addEventListener("click", async () => {
+  await loadAdminServers();
+  $("admin-modal").classList.add("active");
+});
+
+async function loadAdminServers() {
+  try {
+    const res = await api("/api/admin/server");
+    if (!res.ok) {
+      toast("Admin access denied", "error");
+      return;
+    }
+    const data = await res.json();
+    const list = $("server-list");
+    list.innerHTML = "";
+    for (const srv of data.available) {
+      const div = document.createElement("div");
+      div.className = "server-option" + (srv === data.active_server ? " active" : "");
+      div.innerHTML = `
+        <div class="dot"></div>
+        <div style="flex:1;font-weight:600">${srv}</div>
+        ${srv === data.active_server ? '<span style="color:var(--success);font-size:13px">Active</span>' : ""}
+      `;
+      div.addEventListener("click", () => switchServer(srv));
+      list.appendChild(div);
+    }
+  } catch (e) {
+    toast("লোড ব্যর্থ: " + e.message, "error");
+  }
+}
+
+async function switchServer(serverId) {
+  try {
+    const res = await api("/api/admin/server", {
+      method: "POST",
+      body: JSON.stringify({ active_server: serverId }),
+    });
+    if (res.ok) {
+      toast(`সার্ভার ${serverId} সক্রিয় হয়েছে`, "success");
+      await loadAdminServers();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      toast("ব্যর্থ: " + (err.error || res.status), "error");
+    }
+  } catch (e) {
+    toast("ত্রুটি: " + e.message, "error");
+  }
+}
+
+// ========== Modal Close ==========
+document.querySelectorAll("[data-close]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.getElementById(btn.dataset.close).classList.remove("active");
+  });
+});
+
+document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) overlay.classList.remove("active");
+  });
+});
+</script>
+</body>
+</html>
