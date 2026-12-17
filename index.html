@@ -1,8 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Golpo AI — আপনার গল্পের সহযাত্রী</title>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style>
@@ -27,6 +28,7 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 button {
@@ -41,7 +43,8 @@ button {
   align-items: center;
   justify-content: center;
   height: 100vh;
-  padding: 20px;
+  height: 100dvh;
+  padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom)) 20px;
 }
 .auth-card {
   background: var(--panel);
@@ -85,11 +88,12 @@ button {
   display: none;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
 }
 header {
   background: var(--panel);
   border-bottom: 1px solid var(--border);
-  padding: 12px 16px;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 12px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -132,6 +136,7 @@ header {
 .icon-btn:hover { background: var(--border); }
 #chat {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 20px 16px;
   display: flex;
@@ -159,6 +164,14 @@ header {
   background: var(--panel);
   border: 1px solid var(--border);
   border-bottom-left-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  white-space: normal;
+}
+.msg-text {
+  white-space: pre-wrap;
+  word-wrap: break-word;
 }
 .msg.bot img, .msg.user img {
   display: block;
@@ -176,6 +189,31 @@ header {
   padding: 8px 14px;
   border-radius: 999px;
   max-width: 90%;
+}
+.speak-btn {
+  align-self: flex-start;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.speak-btn:hover {
+  background: var(--border);
+  color: var(--text);
+}
+.speak-btn.speaking {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(124, 92, 255, 0.12);
 }
 .typing {
   align-self: flex-start;
@@ -203,7 +241,7 @@ header {
 .composer {
   background: var(--panel);
   border-top: 1px solid var(--border);
-  padding: 12px 16px;
+  padding: 12px 16px calc(18px + env(safe-area-inset-bottom)) 16px;
   flex-shrink: 0;
 }
 .composer-inner {
@@ -234,7 +272,7 @@ header {
 }
 #message-input::placeholder { color: var(--muted); }
 #image-input { display: none; }
-.attach-btn, .send-btn {
+.attach-btn, .send-btn, .mic-btn {
   width: 40px;
   height: 40px;
   border-radius: 10px;
@@ -243,14 +281,23 @@ header {
   justify-content: center;
   font-size: 16px;
   flex-shrink: 0;
-  transition: opacity 0.15s, background 0.15s;
+  transition: opacity 0.15s, background 0.15s, border-color 0.15s;
 }
-.attach-btn {
+.attach-btn, .mic-btn {
   background: transparent;
   border: 1px solid var(--border);
   font-size: 18px;
 }
-.attach-btn:hover { background: var(--border); }
+.attach-btn:hover, .mic-btn:hover { background: var(--border); }
+.mic-btn.listening {
+  background: rgba(255, 92, 124, 0.15);
+  border-color: var(--danger);
+  animation: mic-pulse 1.2s ease-in-out infinite;
+}
+@keyframes mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 92, 124, 0.5); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 92, 124, 0); }
+}
 .send-btn {
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
   color: white;
@@ -354,9 +401,9 @@ header {
 .server-option.active .dot { background: var(--success); }
 .toast {
   position: fixed;
-  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
   left: 50%;
-  transform: translateX(-50%) translateY(100px);
+  transform: translateX(-50%) translateY(120px);
   background: var(--panel-2);
   border: 1px solid var(--border);
   padding: 12px 20px;
@@ -401,9 +448,10 @@ header {
     <div id="image-preview-container"></div>
     <div class="composer-inner">
       <input type="file" id="image-input" accept="image/*">
-      <button class="attach-btn" id="attach-btn" title="ছবি যুক্ত করুন">📎</button>
+      <button class="attach-btn" id="attach-btn" title="ছবি যুক্ত করুন" aria-label="ছবি যুক্ত করুন">📎</button>
       <textarea id="message-input" placeholder="আপনার গল্প বা প্রশ্ন লিখুন..." rows="1"></textarea>
-      <button class="send-btn" id="send-btn" title="পাঠান">➤</button>
+      <button class="mic-btn" id="mic-btn" title="ভয়েস ইনপুট" aria-label="ভয়েস ইনপুট">🎙️</button>
+      <button class="send-btn" id="send-btn" title="পাঠান" aria-label="পাঠান">➤</button>
     </div>
   </div>
 </div>
@@ -506,6 +554,168 @@ async function api(path, opts = {}) {
   return res;
 }
 
+function autoResizeInput(el) {
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 120) + "px";
+}
+
+// ========== Text-to-Speech (Speaker) ==========
+const SPEAK_PLAY_TEXT = "🔊 শুনুন";
+const SPEAK_STOP_TEXT = "⏹️ বন্ধ করুন";
+let speakingBtn = null;
+
+function detectLang(text) {
+  return /[\u0980-\u09FF]/.test(text) ? "bn-BD" : "en-US";
+}
+
+function pickVoice(lang) {
+  if (!window.speechSynthesis) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices || !voices.length) return null;
+  let v = voices.find(v => v.lang === lang);
+  if (v) return v;
+  const prefix = lang.split("-")[0].toLowerCase();
+  return voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
+}
+
+function resetSpeakBtn(btn) {
+  btn.textContent = SPEAK_PLAY_TEXT;
+  btn.classList.remove("speaking");
+}
+
+function toggleSpeak(btn, text) {
+  const synth = window.speechSynthesis;
+  if (!synth) {
+    toast("এই ব্রাউজারে স্পিকার সাপোর্ট করে না", "error");
+    return;
+  }
+
+  // একই বাটনে ক্লিক = Stop
+  if (speakingBtn === btn) {
+    synth.cancel();
+    resetSpeakBtn(btn);
+    speakingBtn = null;
+    return;
+  }
+
+  // আগের চলমান speech বাতিল করে নতুন শুরু
+  synth.cancel();
+  if (speakingBtn) {
+    resetSpeakBtn(speakingBtn);
+    speakingBtn = null;
+  }
+
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = detectLang(text);
+  utter.rate = 1;
+  utter.pitch = 1;
+
+  const voice = pickVoice(utter.lang);
+  if (voice) utter.voice = voice;
+
+  const cleanup = () => {
+    resetSpeakBtn(btn);
+    if (speakingBtn === btn) speakingBtn = null;
+  };
+  utter.onend = cleanup;
+  utter.onerror = cleanup;
+
+  speakingBtn = btn;
+  btn.textContent = SPEAK_STOP_TEXT;
+  btn.classList.add("speaking");
+  synth.speak(utter);
+}
+
+// ========== Speech-to-Text (Microphone) ==========
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isListening = false;
+
+function detectMicLang(text) {
+  if (!text) return "bn-BD";
+  const hasBangla = /[\u0980-\u09FF]/.test(text);
+  const hasLatin = /[a-zA-Z]/.test(text);
+  if (hasLatin && !hasBangla) return "en-US";
+  return "bn-BD";
+}
+
+function stopListening() {
+  isListening = false;
+  const micBtn = $("mic-btn");
+  if (micBtn) {
+    micBtn.classList.remove("listening");
+    micBtn.title = "ভয়েস ইনপুট";
+  }
+}
+
+function toggleMic() {
+  if (!SpeechRecognition) {
+    toast("এই ব্রাউজারে ভয়েস ইনপুট সাপোর্ট করে না", "error");
+    return;
+  }
+
+  const micBtn = $("mic-btn");
+  const input = $("message-input");
+
+  // চলমান থাকলে থামাও
+  if (isListening && recognition) {
+    try { recognition.stop(); } catch (e) {}
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  const baseText = input.value.trim();
+  recognition.lang = detectMicLang(baseText);
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 1;
+
+  let finalTranscript = "";
+  const prefix = baseText ? baseText + " " : "";
+
+  recognition.onstart = () => {
+    isListening = true;
+    micBtn.classList.add("listening");
+    micBtn.title = "শুনছি...";
+  };
+
+  recognition.onresult = (event) => {
+    let interim = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalTranscript += transcript;
+      } else {
+        interim += transcript;
+      }
+    }
+    input.value = prefix + finalTranscript + interim;
+    autoResizeInput(input);
+  };
+
+  recognition.onerror = (event) => {
+    console.error("Speech recognition error:", event.error);
+    if (event.error === "not-allowed") {
+      toast("মাইক্রোফোন অনুমতি দিন", "error");
+    } else if (event.error !== "no-speech" && event.error !== "aborted") {
+      toast("ভয়েস ত্রুটি: " + event.error, "error");
+    }
+    stopListening();
+  };
+
+  recognition.onend = () => {
+    stopListening();
+  };
+
+  try {
+    recognition.start();
+  } catch (e) {
+    toast("ভয়েস শুরু করতে সমস্যা: " + e.message, "error");
+    stopListening();
+  }
+}
+
 // ========== Auth ==========
 $("google-signin-btn").addEventListener("click", async () => {
   const btn = $("google-signin-btn");
@@ -566,6 +776,12 @@ onAuthStateChanged(auth, async (user) => {
     $("chat").innerHTML = "";
     $("admin-btn").style.display = "none";
     clearImage();
+
+    // লগআউটে চলমান speech/reco থামাও
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    speakingBtn = null;
+    if (isListening && recognition) { try { recognition.stop(); } catch (e) {} }
+    stopListening();
   }
 });
 
@@ -592,7 +808,20 @@ function addUserMessage(text, imageBase64 = null, imageMime = null) {
 function addBotMessage(text) {
   const div = document.createElement("div");
   div.className = "msg bot";
-  div.textContent = text;
+
+  const textDiv = document.createElement("div");
+  textDiv.className = "msg-text";
+  textDiv.textContent = text;
+  div.appendChild(textDiv);
+
+  const speakBtn = document.createElement("button");
+  speakBtn.type = "button";
+  speakBtn.className = "speak-btn";
+  speakBtn.textContent = SPEAK_PLAY_TEXT;
+  speakBtn.setAttribute("aria-label", "উত্তর শুনুন");
+  speakBtn.addEventListener("click", () => toggleSpeak(speakBtn, text));
+  div.appendChild(speakBtn);
+
   $("chat").appendChild(div);
   scrollChat();
 }
@@ -727,6 +956,8 @@ async function sendMessage() {
 
 $("send-btn").addEventListener("click", sendMessage);
 
+$("mic-btn").addEventListener("click", toggleMic);
+
 $("message-input").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
@@ -735,8 +966,7 @@ $("message-input").addEventListener("keydown", (e) => {
 });
 
 $("message-input").addEventListener("input", (e) => {
-  e.target.style.height = "auto";
-  e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px";
+  autoResizeInput(e.target);
 });
 
 // ========== Plans ==========
